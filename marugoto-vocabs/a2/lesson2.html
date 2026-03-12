@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4dabf7">
+    <title>しゅみ - A2 Vocabs</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #4dabf7;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --border: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #f5f5f5;
+            --text-secondary: #b0b0b0;
+            --accent: #74c0fc;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --border: #404040;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .header { width: 100%; max-width: 600px; margin-bottom: 20px; text-align: center; }
+        
+        .back-btn {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover { transform: translateY(-2px); }
+
+        .lesson-number-small {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: var(--accent);
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: translateY(0); }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-shadow: 0 10px 30px var(--shadow);
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+        }
+
+        .card-front { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-secondary) 100%); }
+        
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, var(--accent) 0%, #74c0fc 100%);
+            color: white;
+        }
+
+        .hiragana {
+            font-size: 72px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+        }
+
+        .romaji {
+            font-size: 24px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .emoji { font-size: 80px; margin-bottom: 20px; }
+        .english { font-size: 32px; font-weight: 600; text-align: center; }
+        .progress { color: var(--text-secondary); font-size: 18px; margin-bottom: 15px; }
+
+        .navigation { display: flex; gap: 15px; margin-top: 15px; }
+
+        .nav-btn {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            min-width: 100px;
+        }
+
+        .tap-hint {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .complete-btn { background: #51cf66; margin-top: 10px; }
+
+        @media (max-width: 600px) {
+            .card-container { height: 300px; }
+            .hiragana { font-size: 56px; }
+            .emoji { font-size: 60px; }
+            .english { font-size: 24px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">← Back to Menu</a>
+        <div class="lesson-number-small">LESSON 2 (A2)</div>
+        <h1>しゅみ</h1>
+        <p class="subtitle">Hobbies</p>
+    </div>
+
+    <div class="controls">
+        <button class="theme-toggle" onclick="toggleTheme()">🌓 Toggle Theme</button>
+        <button onclick="shuffleCards()">🔀 Shuffle</button>
+    </div>
+
+    <div class="progress" id="progress">Card 1 of 83</div>
+
+    <div class="card-container">
+        <div class="card" id="card" onclick="flipCard()">
+            <div class="card-face card-front" id="front">
+                <div class="hiragana" id="hiragana"></div>
+                <div class="romaji" id="romaji"></div>
+            </div>
+            <div class="card-face card-back" id="back">
+                <div class="emoji" id="emoji"></div>
+                <div class="english" id="english"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tap-hint">💡 Tap card to flip</div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousCard()">← Previous</button>
+        <button class="nav-btn" onclick="nextCard()">Next →</button>
+    </div>
+
+    <button class="complete-btn" onclick="markComplete()">✓ Mark Lesson Complete</button>
+
+    <script>
+        const vocabulary = [
+            { hiragana: "あそびます", romaji: "asobimasu", english: "to play", emoji: "🎮" },
+            { hiragana: "あつめます", romaji: "atsumemasu", english: "to collect", emoji: "📦" },
+            { hiragana: "アニメ", romaji: "anime", english: "anime", emoji: "📺" },
+            { hiragana: "あまり", romaji: "amari", english: "(not) very", emoji: "❌" },
+            { hiragana: "アルバイト", romaji: "arubaito", english: "part-time job", emoji: "💼" },
+            { hiragana: "いそがしい", romaji: "isogashii", english: "busy", emoji: "⏰" },
+            { hiragana: "いちばん", romaji: "ichiban", english: "the best / most", emoji: "🥇" },
+            { hiragana: "いろいろ", romaji: "iroiro", english: "various", emoji: "🎨" },
+            { hiragana: "インターネット", romaji: "intaanetto", english: "the Internet", emoji: "🌐" },
+            { hiragana: "うた", romaji: "uta", english: "song", emoji: "🎵" },
+            { hiragana: "うたいます", romaji: "utaimasu", english: "to sing", emoji: "🎤" },
+            { hiragana: "うれしい", romaji: "ureshii", english: "happy / glad", emoji: "😊" },
+            { hiragana: "うんどう", romaji: "undoo", english: "exercise", emoji: "🏃" },
+            { hiragana: "え", romaji: "e", english: "picture", emoji: "🖼️" },
+            { hiragana: "えいが", romaji: "eega", english: "movie / film", emoji: "🎬" },
+            { hiragana: "えんげき", romaji: "engeki", english: "drama", emoji: "🎭" },
+            { hiragana: "おかし", romaji: "okashi", english: "sweets", emoji: "🍬" },
+            { hiragana: "おきます", romaji: "okimasu", english: "to get up", emoji: "⏰" },
+            { hiragana: "おさけ", romaji: "osake", english: "alcohol / sake", emoji: "🍶" },
+            { hiragana: "おどります", romaji: "odorimasu", english: "to dance", emoji: "💃" },
+            { hiragana: "オペラ", romaji: "opera", english: "Opera", emoji: "🎭" },
+            { hiragana: "おんがく", romaji: "ongaku", english: "music", emoji: "🎵" },
+            { hiragana: "がいこく", romaji: "gaikoku", english: "foreign country", emoji: "🌍" },
+            { hiragana: "がいこくご", romaji: "gaikokugo", english: "foreign language", emoji: "🗣️" },
+            { hiragana: "かいます", romaji: "kaimasu", english: "to buy", emoji: "🛒" },
+            { hiragana: "かいもの", romaji: "kaimono", english: "shopping", emoji: "🛍️" },
+            { hiragana: "かえります", romaji: "kaerimasu", english: "to go home", emoji: "🏠" },
+            { hiragana: "かきます", romaji: "kakimasu", english: "to write / draw", emoji: "✍️" },
+            { hiragana: "がくせい", romaji: "gakusee", english: "student", emoji: "🎓" },
+            { hiragana: "カレー", romaji: "karee", english: "curry", emoji: "🍛" },
+            { hiragana: "ききます", romaji: "kikimasu", english: "to listen", emoji: "👂" },
+            { hiragana: "きって", romaji: "kitte", english: "stamp", emoji: "💌" },
+            { hiragana: "ぎゅうどん", romaji: "gyuudon", english: "beef bowl", emoji: "🍲" },
+            { hiragana: "クラシック", romaji: "kurashikku", english: "classical music", emoji: "🎻" },
+            { hiragana: "コイン", romaji: "koin", english: "coin", emoji: "🪙" },
+            { hiragana: "こうえん", romaji: "kooen", english: "park", emoji: "🌳" },
+            { hiragana: "サッカー", romaji: "sakkaa", english: "soccer", emoji: "⚽" },
+            { hiragana: "ざんぎょう", romaji: "zangyoo", english: "overtime", emoji: "⏰" },
+            { hiragana: "さんぽ", romaji: "sanpo", english: "to take a walk", emoji: "🚶" },
+            { hiragana: "しあい", romaji: "shiai", english: "game (sports)", emoji: "🏆" },
+            { hiragana: "ジェイポップ", romaji: "jei-poppu", english: "J-pop", emoji: "🎵" },
+            { hiragana: "しゃしん", romaji: "shashin", english: "photograph", emoji: "📷" },
+            { hiragana: "しゅみ", romaji: "shumi", english: "hobby / interest", emoji: "🎨" },
+            { hiragana: "しょうぎ", romaji: "shoogi", english: "shogi", emoji: "♟️" },
+            { hiragana: "すき", romaji: "suki", english: "like / favorite", emoji: "❤️" },
+            { hiragana: "スポーツ", romaji: "supootsu", english: "sports", emoji: "⚽" },
+            { hiragana: "そと", romaji: "soto", english: "out / outside", emoji: "🚪" },
+            { hiragana: "その", romaji: "sono", english: "that", emoji: "👉" },
+            { hiragana: "それから", romaji: "sorekara", english: "and then", emoji: "➡️" },
+            { hiragana: "たいへん", romaji: "taihen", english: "tough / terrible", emoji: "😰" },
+            { hiragana: "たべます", romaji: "tabemasu", english: "to eat", emoji: "🍴" },
+            { hiragana: "できます", romaji: "dekimasu", english: "can do", emoji: "✅" },
+            { hiragana: "とき", romaji: "toki", english: "time", emoji: "⏰" },
+            { hiragana: "ときどき", romaji: "tokidoki", english: "sometimes", emoji: "🔄" },
+            { hiragana: "とくい", romaji: "tokui", english: "to be good at", emoji: "⭐" },
+            { hiragana: "どくしょ", romaji: "dokusho", english: "reading", emoji: "📖" },
+            { hiragana: "とくに", romaji: "tokuni", english: "especially", emoji: "⭐" },
+            { hiragana: "ドライブ", romaji: "doraibu", english: "driving", emoji: "🚗" },
+            { hiragana: "とります", romaji: "torimasu", english: "to take (photo)", emoji: "📷" },
+            { hiragana: "どんな", romaji: "donna", english: "What kind of", emoji: "❓" },
+            { hiragana: "なか", romaji: "naka", english: "in / inside", emoji: "📦" },
+            { hiragana: "にんぎょう", romaji: "ningyoo", english: "doll", emoji: "🎎" },
+            { hiragana: "ねます", romaji: "nemasu", english: "to go to bed", emoji: "😴" },
+            { hiragana: "のみます", romaji: "nomimasu", english: "to drink", emoji: "🥤" },
+            { hiragana: "はい", romaji: "hai", english: "yes", emoji: "✅" },
+            { hiragana: "はな", romaji: "hana", english: "flower", emoji: "🌸" },
+            { hiragana: "びじゅつかん", romaji: "bijutsukan", english: "art museum", emoji: "🖼️" },
+            { hiragana: "ひとり", romaji: "hitori", english: "one person", emoji: "👤" },
+            { hiragana: "ひま", romaji: "hima", english: "free / not occupied", emoji: "⏰" },
+            { hiragana: "ホール", romaji: "hooru", english: "hall", emoji: "🏛️" },
+            { hiragana: "ほか", romaji: "hoka", english: "other", emoji: "➕" },
+            { hiragana: "ホラー", romaji: "horaa", english: "horror", emoji: "👻" },
+            { hiragana: "ほん", romaji: "hon", english: "book", emoji: "📕" },
+            { hiragana: "みます", romaji: "mimasu", english: "to see / watch", emoji: "👀" },
+            { hiragana: "やきそば", romaji: "yakisoba", english: "fried noodles", emoji: "🍜" },
+            { hiragana: "やきゅう", romaji: "yakyuu", english: "baseball", emoji: "⚾" },
+            { hiragana: "ゆっくりします", romaji: "yukkurishimasu", english: "to relax", emoji: "😌" },
+            { hiragana: "よく", romaji: "yoku", english: "often", emoji: "📅" },
+            { hiragana: "よみます", romaji: "yomimasu", english: "to read", emoji: "📖" },
+            { hiragana: "りょうり", romaji: "ryoori", english: "dish / cooking", emoji: "🍳" },
+            { hiragana: "りょこう", romaji: "ryokoo", english: "to take a trip", emoji: "✈️" },
+            { hiragana: "れい", romaji: "ree", english: "example", emoji: "📝" },
+            { hiragana: "わかい", romaji: "wakai", english: "young", emoji: "👶" },
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let cards = [...vocabulary];
+
+        function updateCard() {
+            const card = cards[currentIndex];
+            document.getElementById('hiragana').textContent = card.hiragana;
+            document.getElementById('romaji').textContent = card.romaji;
+            document.getElementById('english').textContent = card.english;
+            document.getElementById('emoji').textContent = card.emoji;
+            document.getElementById('progress').textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+            
+            if (isFlipped) {
+                document.getElementById('card').classList.remove('flipped');
+                isFlipped = false;
+            }
+        }
+
+        function flipCard() {
+            const card = document.getElementById('card');
+            card.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        }
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        function markComplete() {
+            const completed = JSON.parse(localStorage.getItem('completedLessons_a2') || '[]');
+            if (!completed.includes(2)) {
+                completed.push(2);
+                localStorage.setItem('completedLessons_a2', JSON.stringify(completed));
+                alert('Lesson 2 marked as complete! 🎉');
+            } else {
+                alert('You have already completed this lesson!');
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        updateCard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4dabf7">
+    <title>みちあんない - A2 Vocabs</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #4dabf7;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --border: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #f5f5f5;
+            --text-secondary: #b0b0b0;
+            --accent: #74c0fc;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --border: #404040;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .header { width: 100%; max-width: 600px; margin-bottom: 20px; text-align: center; }
+        
+        .back-btn {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover { transform: translateY(-2px); }
+
+        .lesson-number-small {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: var(--accent);
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: translateY(0); }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-shadow: 0 10px 30px var(--shadow);
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+        }
+
+        .card-front { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-secondary) 100%); }
+        
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, var(--accent) 0%, #74c0fc 100%);
+            color: white;
+        }
+
+        .hiragana {
+            font-size: 72px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+        }
+
+        .romaji {
+            font-size: 24px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .emoji { font-size: 80px; margin-bottom: 20px; }
+        .english { font-size: 32px; font-weight: 600; text-align: center; }
+        .progress { color: var(--text-secondary); font-size: 18px; margin-bottom: 15px; }
+
+        .navigation { display: flex; gap: 15px; margin-top: 15px; }
+
+        .nav-btn {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            min-width: 100px;
+        }
+
+        .tap-hint {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .complete-btn { background: #51cf66; margin-top: 10px; }
+
+        @media (max-width: 600px) {
+            .card-container { height: 300px; }
+            .hiragana { font-size: 56px; }
+            .emoji { font-size: 60px; }
+            .english { font-size: 24px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">← Back to Menu</a>
+        <div class="lesson-number-small">LESSON 6 (A2)</div>
+        <h1>みちあんない</h1>
+        <p class="subtitle">Directions</p>
+    </div>
+
+    <div class="controls">
+        <button class="theme-toggle" onclick="toggleTheme()">🌓 Toggle Theme</button>
+        <button onclick="shuffleCards()">🔀 Shuffle</button>
+    </div>
+
+    <div class="progress" id="progress">Card 1 of 38</div>
+
+    <div class="card-container">
+        <div class="card" id="card" onclick="flipCard()">
+            <div class="card-face card-front" id="front">
+                <div class="hiragana" id="hiragana"></div>
+                <div class="romaji" id="romaji"></div>
+            </div>
+            <div class="card-face card-back" id="back">
+                <div class="emoji" id="emoji"></div>
+                <div class="english" id="english"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tap-hint">💡 Tap card to flip</div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousCard()">← Previous</button>
+        <button class="nav-btn" onclick="nextCard()">Next →</button>
+    </div>
+
+    <button class="complete-btn" onclick="markComplete()">✓ Mark Lesson Complete</button>
+
+    <script>
+        const vocabulary = [
+            { hiragana: "あそこ", romaji: "asoko", english: "over there", emoji: "👉" },
+            { hiragana: "あれ", romaji: "are", english: "that (far)", emoji: "👉" },
+            { hiragana: "おります", romaji: "orimasu", english: "to get off", emoji: "⬇️" },
+            { hiragana: "かど", romaji: "kado", english: "corner", emoji: "🔲" },
+            { hiragana: "きたぐち", romaji: "kitaguchi", english: "north exit", emoji: "🚪" },
+            { hiragana: "ぎんこう", romaji: "ginkoo", english: "bank", emoji: "🏦" },
+            { hiragana: "くつ", romaji: "kutsu", english: "shoes", emoji: "👟" },
+            { hiragana: "くろい", romaji: "kuroi", english: "black", emoji: "⚫" },
+            { hiragana: "こうさてん", romaji: "koosaten", english: "crossing / intersection", emoji: "🚦" },
+            { hiragana: "しろい", romaji: "shiroi", english: "white", emoji: "⚪" },
+            { hiragana: "しんごう", romaji: "shingoo", english: "traffic light", emoji: "🚦" },
+            { hiragana: "すぐ", romaji: "sugu", english: "soon / right away", emoji: "⚡" },
+            { hiragana: "すてき", romaji: "suteki", english: "lovely", emoji: "✨" },
+            { hiragana: "すみません", romaji: "sumimasen", english: "Excuse me / I'm sorry", emoji: "🙇" },
+            { hiragana: "タクシー", romaji: "takushii", english: "taxi", emoji: "🚕" },
+            { hiragana: "たてもの", romaji: "tatemono", english: "building", emoji: "🏢" },
+            { hiragana: "タワー", romaji: "tawaa", english: "tower", emoji: "🗼" },
+            { hiragana: "ちかく", romaji: "chikaku", english: "nearby", emoji: "📍" },
+            { hiragana: "どうも", romaji: "doomo", english: "very much", emoji: "🙏" },
+            { hiragana: "としょかん", romaji: "toshokan", english: "library", emoji: "📚" },
+            { hiragana: "なまえ", romaji: "namae", english: "name", emoji: "📛" },
+            { hiragana: "にほんてき", romaji: "nihonteki", english: "Japanese", emoji: "🇯🇵" },
+            { hiragana: "のります", romaji: "norimasu", english: "to get on / ride", emoji: "🚌" },
+            { hiragana: "はし", romaji: "hashi", english: "bridge", emoji: "🌉" },
+            { hiragana: "ひだり", romaji: "hidari", english: "left", emoji: "⬅️" },
+            { hiragana: "ひとつ", romaji: "hitotsu", english: "one (counter)", emoji: "1️⃣" },
+            { hiragana: "ひとつめ", romaji: "hitotsume", english: "the first", emoji: "1️⃣" },
+            { hiragana: "ふたつめ", romaji: "futatsume", english: "the second", emoji: "2️⃣" },
+            { hiragana: "まえ", romaji: "mae", english: "front", emoji: "➡️" },
+            { hiragana: "まがります", romaji: "magarimasu", english: "to turn (right/left)", emoji: "↩️" },
+            { hiragana: "まっすぐ", romaji: "massugu", english: "straight", emoji: "⬆️" },
+            { hiragana: "まるい", romaji: "marui", english: "round", emoji: "⭕" },
+            { hiragana: "みえます", romaji: "miemasu", english: "to be visible / can be seen", emoji: "👀" },
+            { hiragana: "みぎ", romaji: "migi", english: "right", emoji: "➡️" },
+            { hiragana: "みち", romaji: "michi", english: "road", emoji: "🛣️" },
+            { hiragana: "よかったら", romaji: "yokattara", english: "If you'd like", emoji: "💭" },
+            { hiragana: "りっぱ", romaji: "rippa", english: "splendid / magnificent", emoji: "✨" },
+            { hiragana: "わたります", romaji: "watarimasu", english: "to cross", emoji: "🚶" },
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let cards = [...vocabulary];
+
+        function updateCard() {
+            const card = cards[currentIndex];
+            document.getElementById('hiragana').textContent = card.hiragana;
+            document.getElementById('romaji').textContent = card.romaji;
+            document.getElementById('english').textContent = card.english;
+            document.getElementById('emoji').textContent = card.emoji;
+            document.getElementById('progress').textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+            
+            if (isFlipped) {
+                document.getElementById('card').classList.remove('flipped');
+                isFlipped = false;
+            }
+        }
+
+        function flipCard() {
+            const card = document.getElementById('card');
+            card.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        }
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        function markComplete() {
+            const completed = JSON.parse(localStorage.getItem('completedLessons_a2') || '[]');
+            if (!completed.includes(6)) {
+                completed.push(6);
+                localStorage.setItem('completedLessons_a2', JSON.stringify(completed));
+                alert('Lesson 6 marked as complete! 🎉');
+            } else {
+                alert('You have already completed this lesson!');
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        updateCard();
+    </script>
+</body>
+</html>
